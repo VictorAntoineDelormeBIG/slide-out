@@ -225,6 +225,30 @@ h1, h2, h3 { font-family: var(--font-d); margin: 0; text-wrap: balance; line-hei
 .toast span { font-size: .84rem; opacity: .85; }
 @keyframes drop { from { transform: translateY(-30px); opacity: 0; } }
 
+/* play together */
+.wide { width: 100%; justify-content: flex-start; gap: 12px; padding: 14px 16px; }
+.wide .ti { display: flex; color: var(--accent); font-size: 1.3rem; }
+.wide small { margin-left: auto; color: var(--muted); }
+.inp { font: inherit; font-size: 1.05rem; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--slot); color: var(--ink); width: 100%; box-sizing: border-box; -webkit-user-select: text; user-select: text; }
+.inp:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.joinrow { display: flex; gap: 8px; }
+.joinrow .inp { text-transform: uppercase; letter-spacing: .3em; font-family: var(--font-d); font-weight: 700; text-align: center; min-width: 0; }
+.joinrow .btn { flex: none; }
+.roomcode { font-family: var(--font-d); font-size: 2.6rem; font-weight: 800; letter-spacing: .28em; color: var(--accent); text-align: center; line-height: 1.1; -webkit-user-select: text; user-select: text; }
+.card h3 { font-size: 1.15rem; font-weight: 700; }
+.card p { margin: 0; }
+.opp { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
+.opp .oi { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.opp .oi b { font-family: var(--font-d); font-size: 1rem; }
+.opp .oi span { font-size: .8rem; color: var(--muted); }
+.opp .oi .lead { color: var(--good); }
+#oppBoard { flex: none; display: flex; }
+.cd { font-family: var(--font-d); font-size: 5rem; font-weight: 800; line-height: 1; color: var(--accent); }
+.res { display: grid; grid-template-columns: 1fr auto auto; gap: 6px 14px; text-align: left; font-variant-numeric: tabular-nums; }
+.res b { font-family: var(--font-d); }
+.res .win { color: var(--good); }
+.linkbox { font-size: .8rem; word-break: break-all; padding: 8px; border-radius: 10px; background: var(--slot); -webkit-user-select: text; user-select: text; text-align: left; }
+
 /* exit burst */
 #fx { position: fixed; inset: 0; pointer-events: none; z-index: 40; overflow: hidden; }
 .pt { position: absolute; left: 0; top: 0; font-size: 22px; line-height: 1; will-change: transform, opacity; animation: fly var(--dur) cubic-bezier(.15,.7,.3,1) forwards; }
@@ -253,6 +277,7 @@ h1, h2, h3 { font-family: var(--font-d); margin: 0; text-wrap: balance; line-hei
       <button class="btn tile" id="goThemes"><span class="ti"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="9" height="9" rx="2"/><rect x="11.5" y="11.5" width="9" height="9" rx="2"/></svg></span>Themes</button>
       <button class="btn tile" id="goSettings"><span class="ti"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span>Settings</button>
     </div>
+    <button class="btn wide" id="goTogether"><span class="ti"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c.6-3.3 3-5.2 6-5.2s5.4 1.9 6 5.2"/><circle cx="17" cy="9" r="2.6"/><path d="M15.8 14.4c2.4.2 4.3 1.9 4.8 4.6"/></svg></span>Play together<small>race or challenge</small></button>
     <div class="card" id="nextMission"></div>
   </section>
 
@@ -274,6 +299,37 @@ h1, h2, h3 { font-family: var(--font-d); margin: 0; text-wrap: balance; line-hei
     <div class="tgrid" id="tGrid"></div>
   </section>
 
+  <section id="together" class="screen" hidden>
+    <div class="bar"><button class="icon back" aria-label="Back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Play together</h2></div>
+    <div class="card">
+      <span class="lbl">Your name</span>
+      <input class="inp" id="nick" maxlength="12" placeholder="Shown to the other player" autocomplete="off">
+    </div>
+    <div class="card" id="tgStart">
+      <h3>Live race</h3>
+      <p class="muted">Both phones get the same puzzle. You see each other's board live. First one out wins.</p>
+      <button class="btn primary" id="tgCreate">Create a room</button>
+      <div class="joinrow"><input class="inp" id="tgCode" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn" id="tgJoin">Join</button></div>
+      <p class="muted" style="font-size:.82rem">Works best with both phones on Wi-Fi. If it cannot connect, use a challenge link.</p>
+    </div>
+    <div class="card" id="tgRoom" hidden>
+      <span class="lbl">Room code</span>
+      <div class="roomcode" id="tgRoomCode">----</div>
+      <p class="muted" id="tgStatus" style="text-align:center"></p>
+      <div id="tgPick" hidden style="display:flex;flex-direction:column;gap:10px">
+        <span class="lbl">Choose the puzzle (either of you can)</span>
+        <div class="tabs" id="tgTabs"></div>
+        <div class="lgrid" id="tgGrid"></div>
+        <button class="btn" id="tgRandom">Surprise us</button>
+      </div>
+      <button class="danger" id="tgLeave">Leave the room</button>
+    </div>
+    <div class="card">
+      <h3>Challenge link</h3>
+      <p class="muted">No live connection needed. Solve any puzzle, tap "Challenge someone" on the win screen and send the link. They play the same puzzle and try to beat your moves and time.</p>
+    </div>
+  </section>
+
   <section id="game" class="screen game" hidden>
     <div class="bar">
       <button class="icon" id="gBack" aria-label="Back to levels"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
@@ -282,6 +338,7 @@ h1, h2, h3 { font-family: var(--font-d); margin: 0; text-wrap: balance; line-hei
       <button class="icon" id="gGear" aria-label="Settings"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
     </div>
     <div class="banner" id="pBanner" hidden><p><b>Practice mode.</b> Nothing counts and hints are free.</p><button class="btn primary" id="pBack">Back to challenge</button></div>
+    <div class="opp" id="opp" hidden><div class="oi"><b id="oppName">Friend</b><span id="oppStat">0 moves</span></div><div id="oppBoard"></div></div>
     <div class="hud">
       <span class="chip"><span>Moves</span><b id="hMoves">0</b></span>
       <span class="chip"><span>Par</span><b id="hPar">0</b></span>
@@ -335,6 +392,7 @@ h1, h2, h3 { font-family: var(--font-d); margin: 0; text-wrap: balance; line-hei
 <div class="toasts" id="toasts" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script>
 const LEVELS = [{"name":"Beginner","levels":[{"n":6,"b":"...DBB...DIC.AAFICJJKFELH.KFELH.GGGL","m":13,"k":"A","s":"square"},{"n":6,"b":"FFFHHEJJ...EDLAA.EDL..IIGKKCCCG.BBMM","m":13,"k":"A","s":"square"},{"n":6,"b":"..LGEENNLGKICMAAKICMBB.JCDD.HJFF..HJ","m":13,"k":"A","s":"square"},{"n":6,"b":"IJJC..IKKC.FAAE.HFDLEMHFDLBM..D.BGG.","m":13,"k":"A","s":"square"},{"n":6,"b":"B.GG..BCCCJ...AAJEII..JE.HHLKK.FFLDD","m":13,"k":"A","s":"square"},{"n":6,"b":"C.HHB.C.K.BJAAKFEJ.D.FE..DGGG..II...","m":14,"k":"A","s":"square"},{"n":6,"b":"..DDFF..EEI..AA.I.GGHHI...KBJJ..KBCC","m":14,"k":"A","s":"square"},{"n":6,"b":"FFF.BJ.HHHBJ...AAI.K.DDI.K.LCC.GGLEE","m":14,"k":"A","s":"square"},{"n":6,"b":".IIJJ.GGNNLC.AAOLCBBEO..D.EFHHDMMFKK","m":14,"k":"A","s":"square"},{"n":6,"b":"..LBBBHHLKK.MAAD..M..DFFEE.DCIGGJJCI","m":15,"k":"A","s":"square"},{"n":6,"b":"BEEHHHB.CDDDAACF...KCFJJ.KGG.L.MMIIL","m":15,"k":"A","s":"square"},{"n":6,"b":"EFF.GGE.BBB.AAJ.....JLC.DDDLC.IIHHKK","m":16,"k":"A","s":"square"},{"n":6,"b":"LLLKKEFFHHCEJAA.C.JII...MBNNDDMBGG..","m":16,"k":"A","s":"square"},{"n":6,"b":".LKKKJFLGGMJFAADMJCCID..N.IHHHNBBEEE","m":17,"k":"A","s":"square"},{"n":6,"b":"DDFFHJI...HJIAA.HJBKCCC.BK.LEEGG.L..","m":17,"k":"A","s":"square"},{"n":6,"b":"JDD.NNJKK..HAAG..HEMGLL.EMIICFBB..CF","m":17,"k":"A","s":"square"},{"n":6,"b":".LLLJK.G..JK.GAAJDIIBC.DF.BCEEFHHC..","m":18,"k":"A","s":"square"},{"n":6,"b":"BBK....CKII..CAAFDLL.EFD...EHHGG.JJ.","m":18,"k":"A","s":"square"},{"n":6,"b":"GGGIILBBBECLAA.EC.F.KKC.F.D.MMJJD.HH","m":18,"k":"A","s":"square"},{"n":6,"b":"IFBBK.IFHHKGAA.L.GJJCLD...CED....E..","m":18,"k":"A","s":"square"}]},{"name":"Intermediate","levels":[{"n":6,"b":".KGGGJ.K...JAACI.EHHCI.ED.C...DFFBBB","m":19,"k":"A","s":"square"},{"n":6,"b":"B..DHHBI.DK.BIAAKGJJ..KG..FCC.EEF...","m":19,"k":"A","s":"square"},{"n":6,"b":"CCF..IKBF.EIKBAAEI.L.DHH.L.DMM.JJGGG","m":19,"k":"A","s":"square"},{"n":6,"b":"G.FFBBGII.J.AAE.J...EHHD..EK.DCCCK.D","m":19,"k":"A","s":"square"},{"n":6,"b":"GBBBEDGFF.EDGAA.JI.CMMJI.C.LHH.KKL..","m":19,"k":"A","s":"square"},{"n":6,"b":"HFFFGGH.JEECB.JAACBMMD.C.K.DII.KNNLL","m":19,"k":"A","s":"square"},{"n":6,"b":"..FDDD..FHHHLEAACMLE..CMBBIIIJGGGKKJ","m":20,"k":"A","s":"square"},{"n":6,"b":".GKKHL.GCCHLAANB.JIINBEJFMMBE.F.DDD.","m":20,"k":"A","s":"square"},{"n":6,"b":"..KEE.MMK..BG.AADBGJJIDBG.HICCLLHFFF","m":20,"k":"A","s":"square"},{"n":6,"b":".II.G.CC..GK.FAAGK.FHMEEJJHMBB.LLDD.","m":20,"k":"A","s":"square"},{"n":6,"b":".BFFKK.BLLGGAAJ.NMDDJ.NMI..C.EIHHC.E","m":20,"k":"A","s":"square"},{"n":6,"b":"EEEIIFBB..CFAA..C.HK.GGGHK.JLLDD.J..","m":20,"k":"A","s":"square"},{"n":6,"b":"GDDILLG..IBBAA.IH.KCFFHJKC...JKC..EE","m":20,"k":"A","s":"square"},{"n":6,"b":"DDKHBE..KHBECIAAB.CI....C..JGGFFFJ..","m":21,"k":"A","s":"square"},{"n":6,"b":"G.C...G.CJLLAADJ.E..D..E.HHHFBIIKKFB","m":21,"k":"A","s":"square"},{"n":6,"b":".BKKIICB.LFFCAALJDC.G.JD..GHHDEEMMM.","m":23,"k":"A","s":"square"},{"n":6,"b":"..HHI.BGGKI.BAAK..EECK.L.DC..L.DFFJJ","m":24,"k":"A","s":"square"},{"n":6,"b":"..JE..K.JEBBK.CAAI..CLLIFFGG.MHHDD.M","m":24,"k":"A","s":"square"},{"n":6,"b":".KK.B.DDEEB.JAAGB.J.LGFF..LCCIHH...I","m":25,"k":"A","s":"square"},{"n":6,"b":"C.G.KKC.G..FC.AABFMMJJBFDDDIEELLLIHH","m":25,"k":"A","s":"square"}]},{"name":"Advanced","levels":[{"n":7,"b":"..G.BNN..G.B.K..GE.IKAAME.I.JJMHPPDQLLHFFDQCCHOOD","m":26,"k":"A","s":"square"},{"n":7,"b":"IGGEB..I.CEBJOAAC..JOFPP#NNLF.H.D.L..HMD..KKHMD..","m":26,"k":"A","s":"O"},{"n":7,"b":".SQQQ.J.SCCOOJPPMKLH.AAMKLHRG.EIIBRG.EFFBRGDDNNB.","m":26,"k":"A","s":"square"},{"n":7,"b":"IGGEB..I.CEBJPAAC.DJPFQQ#DNNF.H.D....HM..LOOHMKKL","m":26,"k":"A","s":"O"},{"n":7,"b":"..GNN....GE..K..GEBIKAAM.BIDJJMHPPDQLLHFFDQCCHOO.","m":26,"k":"A","s":"square"},{"n":7,"b":"JGGEB..J.CEBKQAAC..KQFHH#OOMF.I.D.M..IND..PPINDLL","m":26,"k":"A","s":"O"},{"n":7,"b":"..GNNI...GE.IK..GEB.KAAMHB..JJMHPPDQLLHFFDQ.CCOOD","m":26,"k":"A","s":"square"},{"n":7,"b":"..LJPPPCCLJKNNF.OOKGIF.EAAGIF.EHHBQR....BQRDDMMBQ","m":28,"k":"A","s":"square"},{"n":7,"b":"B..NNN.BKKMFFJBIIM.CJAALO.CH.PLO.CH.PG...HDDG.EEE","m":29,"k":"A","s":"square"},{"n":7,"b":"..#KK..L.CC#..L.FJBBBAAFJ.M..GGE#MNDDDE.ONIIHH.O.","m":30,"k":"A","s":"rocks"},{"n":7,"b":"MM#H.IIOCCH#..O.FBBBKAAFN.JK.GGN#J...EEEPD..LLLPD","m":31,"k":"A","s":"rocks"},{"n":7,"b":"NN#H.IIPCCH#.KP.FBBBKAAFO.J..GGO#JD.EEE.LD..MMML.","m":31,"k":"A","s":"rocks"},{"n":7,"b":"DDC.EEOLJCNN.OLJAA..O.KB#HFF.KBMH...KBMPP..GGM.II","m":32,"k":"A","s":"O"},{"n":7,"b":"DDCGG.EHMCPP.EHMAAK.EHNB#KII.NBO....NBOFF..JJO.LL","m":32,"k":"A","s":"O"},{"n":7,"b":"DDC.EEOLKC.NNOLKAA..O..B#IGGFQBMI..FQBMPP.FHHM.JJ","m":33,"k":"A","s":"O"},{"n":7,"b":"..OJJHKCCOQQHK..E..BN..EAABNGIILMBNG..LMFFG.DDPP.","m":33,"k":"A","s":"square"},{"n":7,"b":"DDC.FFQ.LC.PPQNLBAA.QNMB#JHHGMBOJ..GM.OEE.GIIO.KK","m":33,"k":"A","s":"O"},{"n":7,"b":"OO#..IIJ.CC#..J.EHBBBAAEH.K..FFP#K.DDDP.MLGGNNNML","m":34,"k":"A","s":"rocks"},{"n":7,"b":"PP#KK..L.CC#..L.GJBBBAAGJ.M..HHF#M.EEEF.NDIIOOOND","m":34,"k":"A","s":"rocks"},{"n":7,"b":"..L.PPPCCL.NNJ..EOOHJAAEK.HQGIIK.BQG..FFBQGDDMMB.","m":34,"k":"A","s":"square"}]},{"name":"Expert","levels":[{"n":8,"b":"DJJ##RR.DMM##Q..WWEHHQSO.LEAAFSOGLC..FTTGLCBBBKKN.C##UUVNII##PPV","m":36,"k":"A","s":"H"},{"n":7,"b":"MM#..IIP.CC#..P.EHBBBAAEH.JK.FFN#JKDDDN.OQGGLLLOQ","m":36,"k":"A","s":"rocks"},{"n":8,"b":"OLL##.C.O.T##WCHIITMMWUH.FQ.AAUJ.FQVVPPJGGGNNB.KRSS##B.KRDD##BEE","m":36,"k":"A","s":"H"},{"n":7,"b":"GGOOE..HHD.EMMN.DFFCPNAAI.CPB..I.CPB.KL..JB.KLQQJ","m":37,"k":"A","s":"square"},{"n":8,"b":"##MCCC####M.KK##FFHHEEEB..INLAAB..INLP......JPGG##..JO####DDDO##","m":38,"k":"A","s":"plus"},{"n":7,"b":"HQOOJ..HQ..JRRHBG.AAELBG#.SELIFKKSNLIFMPPNCCFMDDD","m":38,"k":"A","s":"O"},{"n":7,"b":"..MQQQ.CCM.OO...EPPH.AAEJKH.GIIJKBLG.FF.BLGDDNNBL","m":39,"k":"A","s":"square"},{"n":7,"b":"..M.QQQCCM..OO..EPPHJAAEK.HJGIIKLBRG.FFLBRGDDNNBR","m":42,"k":"A","s":"square"},{"n":8,"b":"GGG##KFF..D##K..QLDNCCCTQLJN.AATPPJHH.ETROO.SSEBR..##.EBIII##.MM","m":44,"k":"A","s":"H"},{"n":8,"b":"##IICQ####KKCQ##MMRNNN.D..RAA..D..PLGGJJ..PLBHEE##OOBH####FFFH##","m":45,"k":"A","s":"plus"},{"n":8,"b":"##JJCR####LLCR##NNDOOO.E..DMAA.E..QMHHKK..Q.BIFF##PPBI####GGGI##","m":45,"k":"A","s":"plus"},{"n":7,"b":"..#GGGHII.B#.HLKKBOOHL.JAAPFEEJ.#PFDDD..CF.MMNNC.","m":46,"k":"A","s":"rocks"},{"n":8,"b":"SSPPPOO.FJJBBBHHF.GEEL#.AAG.DL.Q.CCCDMMQ.#UIIRTTKKU..R#..#VV.RNN","m":46,"k":"A","s":"rocks"},{"n":8,"b":"##JJCE####LLCE##GGDOOO.RAADF...R..QFMMHH..QN.IPP##KN.I####KBBB##","m":46,"k":"A","s":"plus"},{"n":8,"b":"DDD##CC.QTT##NNKQSBBBRMKOS.AARMKOIIFPPMLGG.F.HHL...##...EEE##.JJ","m":46,"k":"A","s":"H"},{"n":7,"b":"H.#EEEFHPPO#.FNNGOJJF..GAAKL..DD#KL..CCCBLIIMM.B.","m":46,"k":"A","s":"rocks"},{"n":8,"b":"##JJPR####NNPR##IIFCCC.HAAFG...H..EGLLQQ..EM.ODD##KM.O####KBBB##","m":46,"k":"A","s":"plus"},{"n":8,"b":"GGIDDSWV..IH.SWVOUTHPPPMOUTAA.BMNNFFY.BX.QQ.YKKX..CRYZZZEECRJJLL","m":48,"k":"A","s":"square"},{"n":8,"b":"DDD##QQ.TTT##SSOLHR.PPPOLHRAAG.OMKKI.GEEMJJINNCB...##.CBFFF##.C.","m":50,"k":"A","s":"H"},{"n":7,"b":"MKKK.O.M.RRGOJLLS.GBJAAS..B.DNCEEBHDNCFQQHDPPFIIH","m":50,"k":"A","s":"square"}]},{"name":"Master","levels":[{"n":8,"b":"DDD##CCKR..##NNKROBBBSMKPOAA.SMLPIIFQQML...FGGHH...##...EEE##.JJ","m":51,"k":"A","s":"H"},{"n":8,"b":"##BBBO####HFFO##..HPGMMK..EPGAAK..E.LNDD....LN..##JJ.I####CCCI##","m":52,"k":"A","s":"plus"},{"n":8,"b":"..HHTOFF..M.TOLDAAM..ULDNNG##URVB.G##ERVBCCSPEQQI..SPE..I.KKJJJ.","m":52,"k":"A","s":"O"},{"n":7,"b":"DJJKKLLDMMOQNNDHHOQ.F..SAABFEES..BIPPC..BIRRC.GGI","m":52,"k":"A","s":"square"},{"n":8,"b":"D..##PP.DII##NNKCLLSSE.KC.AAUE..C.R.UMGGQQROOM.TH..##FFTHBB##.JJ","m":55,"k":"A","s":"H"},{"n":8,"b":"DDFE.BBP.VFE..QPYVOKKKQIYTOAANZI.TJJRNZWLLHHR..W..XMRSSSCCXMGGUU","m":59,"k":"A","s":"square"},{"n":8,"b":"DDFE.BBPXVFE..QPXVOKKKQIaTOAANYIaTJJRNYWLLHHR..W..ZMRSSSCCZMGGUU","m":59,"k":"A","s":"square"},{"n":8,"b":"DDFE.BBPaVFE..QPaVOKKKQIZTOAANXIZTJJRNXWLLHHR..W..YMRSSSCCYMGGUU","m":59,"k":"A","s":"square"},{"n":8,"b":"EEGF.CCQ.WGF..RQ.WPLLLRJXUPAAOBJXUKKSOBYMMIIS..Y..ZNSTTTDDZNHHVV","m":59,"k":"A","s":"square"},{"n":8,"b":"DDD##..J...##LLJNROOOKCJNRAA.KCBHQQGMMCBH.PGSSII..P##...EEE##.FF","m":60,"k":"A","s":"H"},{"n":8,"b":"##IIIQ####HEEQ##..HKFLLB..DKFAAB..D.PMGG....PMOO##JJ.N####CCCN##","m":61,"k":"A","s":"plus"},{"n":8,"b":"##BBBL####ODDL##..O.EJJH..QMEAAH..QMIKNN....IKPP##GG.F####CCCF##","m":61,"k":"A","s":"plus"},{"n":8,"b":"##JJJN####IEEN##..I.FMMB..DLFAAB..DLQGHH....QGPP##KK.O####CCCO##","m":61,"k":"A","s":"plus"},{"n":8,"b":"##BBBM####FDDM##..FNEKKI..PNEAAI..P.JLOO....JLQQ##HH.G####CCCG##","m":61,"k":"A","s":"plus"},{"n":8,"b":"DDD##PPN...##QQNKHOOOGCNKHAA.GCBLRRIEECBL.TIJJMM..T##...FFF##.SS","m":62,"k":"A","s":"H"},{"n":8,"b":"EEE##QQD...##PPDJSCCCRMDJSAA.RMBKOOTFFMBK.LTIINN..L##...GGG##.HH","m":62,"k":"A","s":"H"},{"n":8,"b":"FFSSUNRC..L.UNRCAAL..IQOMME##IQOB.E##D..B.VVPDTTH.GGPD..H..KKJJJ","m":73,"k":"A","s":"O"},{"n":8,"b":"FFVVOUKD..L.OUKDAAL..HQNMMR##HQNB.R##E..BWWC.EPPSGGC.ETTS.JJIII.","m":73,"k":"A","s":"O"},{"n":8,"b":"FFEEOMU...K.OMURAAK..QTRLLP##QT.B.P##V..BDDCNVSSHGGCNVWWH.JJIII.","m":78,"k":"A","s":"O"},{"n":8,"b":"IIGGTROE..P.TROEAAP..L.VQQH##L.VB.H##FUUBDDCSF..KJJCSF..K.NNMMM.","m":81,"k":"A","s":"O"}]},{"name":"Double escape","levels":[{"n":7,"b":"...#DIIGG.#DMMBOOPPFFB.CAAQKNNC.LQKJJE#L..HHE#RR.","m":20,"k":"AB","s":"H"},{"n":7,"b":"JQGGEEBJQDFFKBAAD.PK.HHH#P..CCIIPNN.MMO...LLLO.RR","m":20,"k":"AB","s":"O"},{"n":7,"b":"HH.#EEF.O.#G.F.ODDGLFAAB..LMKKBCCCMNJJ#.PPNII#...","m":20,"k":"AB","s":"H"},{"n":7,"b":".OGGEEB.ODFFJBAAD.NJ.HHH#N..CCIINLL...MQQ.KKKM.PP","m":21,"k":"AB","s":"O"},{"n":7,"b":".PP#GGIFFC#KKIB.CMMNNBAA.D..LLE.DRRHHE#J...QQ#JOO","m":21,"k":"AB","s":"H"},{"n":7,"b":"BPP#DFFB.C#DJJLLCMMN...AA.N...E.IKKGGE#I.H.QQ#OOH","m":22,"k":"AB","s":"H"},{"n":7,"b":"...QIIID.LQMMBD.LPCGBDAAPCG.NHHPCFFNE..OKK.EJJO..","m":31,"k":"AB","s":"square"},{"n":7,"b":"DIIIPP.D.KOLLBD.KOCGBMAANCG.MHHNCFF.E.NQJJ.ERRQ..","m":31,"k":"AB","s":"square"},{"n":7,"b":"NNDDQQ.OORR.KBI.AAPKBIJJ#P..MMCGPFF..CGLL..EEE.HH","m":34,"k":"AB","s":"O"},{"n":7,"b":"...#.PPNN.#EEMOOGGC.MB.AACIMBFFKKIJLLD#..J..D#.HH","m":34,"k":"AB","s":"H"},{"n":7,"b":"NNDDPQQOO..PRRAA..PKBIJJ#.KBI.CLLFFMMCG...EEEG.HH","m":35,"k":"AB","s":"O"},{"n":7,"b":"...#.NNMM.#DDLFFGGO.LBAA.OPLBEEJJPIKKC#..IHHC#.QQ","m":35,"k":"AB","s":"H"},{"n":7,"b":"QQEEDD.MM..IOOAA..ILBRKK#ILBR.CNNGGPPCH...FFFH.JJ","m":35,"k":"AB","s":"O"},{"n":7,"b":"BOO#RKKBNN#R..EEC.FFJ..CAA.JDDHHPLJ.II#PLQ.GG#MMQ","m":35,"k":"AB","s":"H"},{"n":7,"b":"HH.#.NNMM.#EELQQGGC.LB.AACOLBFFJJOIKKD#..IPPD#.RR","m":36,"k":"AB","s":"H"},{"n":7,"b":"HH.#.OONN.#DDMFFGGP.MBAA.PQMBEEKKQJLLC#..JIIC#.RR","m":36,"k":"AB","s":"H"},{"n":7,"b":"HH.#.QQMM.#EELRRGGC.LB.AACNLBFFJJNIKKD#..IOOD#.PP","m":36,"k":"AB","s":"H"},{"n":7,"b":"OODDQRRPP..QSSAA..QKBIJJ#.KBI.CMMFFNNCGLL.EEEG.HH","m":38,"k":"AB","s":"O"},{"n":7,"b":"PPDDRSSQQ..RNNAA..RKBIJJ#.KBI.CMMFFOOCGLL.EEEG.HH","m":38,"k":"AB","s":"O"},{"n":7,"b":"QQEEIDDSS..INNAA..ILBRKK#.LBR.CMMGGOOCHPP.FFFH.JJ","m":38,"k":"AB","s":"O"}]},{"name":"Shapes","levels":[{"n":7,"b":"KK.OOGGLNN.#..L#DFFIEP.DAAIEP.#MMIE...BCJJHHBBC..","m":20,"k":"A","s":"rocks"},{"n":7,"b":".KKPPGGLOO.#..L#DFFIEQ.DAAIEQM#NNIE.M.BCJJHHBBC..","m":21,"k":"A","s":"rocks"},{"n":7,"b":"LLCCMM.H.NNGGBHAA.J.BIIF#J....F.J....OPPQQDDOKKEE","m":22,"k":"AB","s":"O"},{"n":7,"b":"KKCCPPBH.GGJ.BH.AAJL.IIF#JL...F......MNNOODDMQQEE","m":23,"k":"AB","s":"O"},{"n":7,"b":"IINNEE.J.MM#..J#C.PP.OKCAAGDOK#LLGDHH.B.GDFFBBQQ.","m":26,"k":"A","s":"rocks"},{"n":7,"b":"GEE#...G.D#..LJ.DKKOLJ.DAAOFHHNNBBF...#IMMCC.#I..","m":31,"k":"A","s":"H"},{"n":7,"b":"GEE#...G.D#..OJ.DKKNOJ.DAANFHHMMBBF...#ILLCC.#I..","m":31,"k":"A","s":"H"},{"n":7,"b":"HFF#...H.E#.BMK.ELLBMK.EAABGIIPPCCG...#JNNDD.#JOO","m":31,"k":"A","s":"H"},{"n":7,"b":"N.#.QQ.N.IEE#.CCI.KP..HAAKP.OH..BMMODDBBGGLLJJ#FF","m":33,"k":"A","s":"rocks"},{"n":7,"b":".H#.QQMRHEEB#MRCCBBP.O.AAKP.O.I.KNN..IDDGGLLJJ#FF","m":34,"k":"A","s":"rocks"},{"n":7,"b":"PP#JJ..OOF.B#.K.FBBCCK.AAG.QI...GNQILLDDNQHHMM#EE","m":35,"k":"A","s":"rocks"},{"n":7,"b":"O.#..RRO.HDD#.CCH.JMNLGAAJMNLG.BSSKQQBBFFKPPII#EE","m":36,"k":"A","s":"rocks"},{"n":7,"b":"OH#..RROHEEB#MCCIBB.MAAI.KQSP.NNKQSPDDGG..LLJJ#FF","m":36,"k":"A","s":"rocks"},{"n":7,"b":"..#.JJEGC.SS#EGCPPBIKHAABBIKH.LLQFFMMRRQ..OODD#NN","m":37,"k":"A","s":"rocks"},{"n":7,"b":"..#LL.JM.EEH#JM...HCCK.AAB..K.GBBP.NNGDDP.IIOO#FF","m":37,"k":"A","s":"rocks"},{"n":7,"b":"..#.KKFHD.CC#FHDQQBJLIAABBJLI.MMRGGNNSSR..PPEE#OO","m":37,"k":"A","s":"rocks"},{"n":7,"b":"L.#KK.IL.PPG#I....GCCJ.AAB..J.FBBO.MMFDDO.HHNN#EE","m":37,"k":"A","s":"rocks"},{"n":7,"b":"..#.JOOQEE.J#PQCCRRBPMHAABBLMH...NLDDGG.N.KKII#FF","m":38,"k":"A","s":"rocks"},{"n":7,"b":"P.#..NNP.HDD#OCCH..BOLGAABBKLG..JMKRRFFJM.QQII#EE","m":46,"k":"A","s":"rocks"},{"n":7,"b":"P.#.QQRP.IEE#RCCI...B.HAAKBBNH..KOMNDDGGOMLLJJ#FF","m":46,"k":"A","s":"rocks"}]}];
 // Group indexes stay stable (progress is saved by index); GROUP_ORDER is the order she sees.
@@ -378,7 +436,7 @@ const BASE_SKINS = ['neon', 'glass', 'candy', 'bakery', 'farm'];
 /* ---------- save ---------- */
 function defaults() {
   return { skin: 'neon', timer: 'off', hints: true, view: '3d', sound: true, levels: {}, missions: {}, lastGroup: 0, seenGroups: [0, 1],
-           stats: { perfect: [], clock: [], noHint: [], fast: [], speedy: [], practicePaid: [], themes: ['neon'] } };
+           stats: { perfect: [], clock: [], noHint: [], fast: [], speedy: [], practicePaid: [], themes: ['neon'], races: 0, raceWins: 0, duels: 0 }, nick: '' };
 }
 function load() {
   const d = defaults();
@@ -421,6 +479,8 @@ const MISSIONS = [
   { id: 'clock',    t: 'Beat the clock',       d: 'Switch the timer on and solve a puzzle in time',       goal: 1,  p: () => S().clock.length,        r: { skin: 'wood' } },
   { id: 'self',     t: 'No help needed',       d: 'Solve 10 puzzles without a hint',                      goal: 10, p: () => S().noHint.length,       r: { sticker: '💪' } },
   { id: 'practice', t: 'Practice pays off',    d: 'Practise a puzzle, then solve it in the challenge',    goal: 1,  p: () => S().practicePaid.length, r: { sticker: '🧪' } },
+  { id: 'together', t: 'Better together',      d: 'Finish a live race or a challenge link',               goal: 1,  p: () => (S().races || 0) + (S().duels || 0), r: { sticker: '🤝' } },
+  { id: 'racewin',  t: 'Fastest out',          d: 'Win a live race',                                      goal: 1,  p: () => S().raceWins || 0,       r: { sticker: '🏁' } },
   { id: 'double1',  t: 'Two at once',          d: 'Solve a Double escape puzzle',                         goal: 1,  p: () => groupSolved(5),          r: { skin: 'ocean' } },
   { id: 'stars25',  t: 'Star collector',       d: 'Collect 25 stars',                                     goal: 25, p: () => totalStars(),            r: { skin: 'space' } },
   { id: 'warm',     t: 'Beginner cleared',     d: 'Solve every Beginner puzzle',                          goal: LEVELS[0].levels.length, p: () => groupSolved(0), r: { sticker: '🏅' } },
@@ -943,12 +1003,13 @@ const $ = id => document.getElementById(id);
 let screen = 'home';
 function show(name) {
   screen = name;
-  for (const s of ['home', 'levels', 'missions', 'themes', 'game']) $(s).hidden = s !== name;
+  for (const s of ['home', 'levels', 'missions', 'themes', 'game', 'together']) $(s).hidden = s !== name;
   if (name !== 'game') V3.stop();
   if (name === 'home') renderHome();
   if (name === 'levels') renderLevels();
   if (name === 'missions') renderMissions();
   if (name === 'themes') renderThemes();
+  if (name === 'together') NET.render();
 }
 function applySkin() { document.documentElement.dataset.skin = save.skin; }
 const SAMPLE = parse(LEVELS[0].levels[4]);
@@ -1067,15 +1128,31 @@ document.addEventListener('pointerdown', () => { if (save.sound && !AC) audio();
 let G = null, drag = null, busy = false;
 const BOARD = $('board');
 const use3D = () => save.view === '3d' && V3.available();
-function startLevel(g, i) {
-  const L = LEVELS[g].levels[i], P = parse(L);
-  G = { g, i, par: L.m, P, init: P.map(p => [p.x, p.y]), pos: P.map(p => [p.x, p.y]), history: [], mode: 'challenge',
-        elapsed: 0, clockBase: 0, hintUsed: false, timedOut: false, done: false, snap: null, practiced: false };
-  save.lastGroup = g; persist(); busy = false;
+function startLevel(g, i, opts) {
+  const L = LEVELS[g].levels[i], P = parse(L), mode = (opts && opts.mode) || 'challenge';
+  G = { g, i, par: L.m, P, init: P.map(p => [p.x, p.y]), pos: P.map(p => [p.x, p.y]), history: [], mode,
+        elapsed: 0, clockBase: 0, hintUsed: false, timedOut: false, done: false, snap: null, practiced: false,
+        opp: mode === 'race' ? { name: opts.name, pos: P.map(p => [p.x, p.y]), moves: 0, done: null, left: false } : null,
+        target: mode === 'duel' ? opts.target : null };
+  if (mode === 'challenge') save.lastGroup = g;
+  persist(); busy = false;
   show('game'); layoutGame(); updateHud();
   const twoKeys = P.filter(p => p.key).length > 1, shapes = P.some(p => p.ax === 'HV');
   const walls = P.walls.length ? (SHAPE_NAME[L.s] || 'Shaped') + ' board, walls never move. ' : '';
   setNote(walls + (twoKeys ? 'Two gold pieces: one exits right, one at the bottom. ' : '') + (shapes ? 'Square and L blocks slide every way.' : ''));
+  if (mode === 'duel') setNote('Beat ' + G.target.m + ' moves' + (G.target.t ? ' and ' + fmt(G.target.t) : '') + '. ' + $('note').textContent);
+  renderOpp();
+}
+function renderOpp() {
+  const box = $('opp'); box.hidden = !(G && G.mode === 'race');
+  if (box.hidden) return;
+  const o = G.opp, out = G.P.filter((p, i) => p.key && !o.pos[i]).length, keys = G.P.filter(p => p.key).length;
+  $('oppName').textContent = o.name;
+  const st = $('oppStat');
+  st.textContent = o.left ? 'left the race' : o.done ? 'finished: ' + o.done.moves + ' moves, ' + fmt(o.done.time) : o.moves + ' moves' + (keys > 1 ? ' · ' + out + ' of ' + keys + ' out' : '');
+  st.className = o.done ? 'lead' : '';
+  const N = G.P.N, cell = Math.max(6, Math.floor(64 / (N + 1.5)));
+  renderBoard($('oppBoard'), G.P, o.pos, save.skin, cell, true);
 }
 function layoutGame() {
   if (!G || screen !== 'game') return;
@@ -1098,15 +1175,17 @@ function limitFor(par) { switch (save.timer) { case 'relaxed': return 90 + par *
 function fmt(s) { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); }
 function updateHud() {
   if (!G) return;
-  const practice = G.mode === 'practice', r = save.levels[lvKey(G.g, G.i)];
-  $('gName').textContent = LEVELS[G.g].name + ' · ' + (G.i + 1);
+  const practice = G.mode === 'practice', r = save.levels[lvKey(G.g, G.i)], versus = G.mode === 'race' || G.mode === 'duel';
+  $('gName').textContent = (G.mode === 'race' ? 'Race · ' : G.mode === 'duel' ? 'Challenge · ' : '') + LEVELS[G.g].name + ' · ' + (G.i + 1);
   $('gSub').textContent = (practice ? 'Practice · ' : '') + G.P.N + '×' + G.P.N + (r && r.stars ? ' · best ' + r.best + ' ' + '★'.repeat(r.stars) : '');
   $('hMoves').textContent = G.history.length; $('hPar').textContent = G.par;
   $('pBanner').hidden = !practice; $('ctlC').hidden = practice; $('ctlP').hidden = !practice;
-  $('cHint').disabled = !save.hints; $('cHintL').textContent = save.hints ? 'Hint' : 'Hints off';
+  $('cHint').disabled = !save.hints || versus; $('cHintL').textContent = versus ? 'No hints' : save.hints ? 'Hint' : 'Hints off';
+  $('cPractice').hidden = versus;
   updateClock();
 }
 function updateClock() {
+  if (G.mode === 'race' || G.mode === 'duel') { const c = $('clockChip'); c.hidden = false; c.classList.remove('warn'); $('hTime').textContent = fmt(G.elapsed); return; }
   const lim = limitFor(G.par), chip = $('clockChip'), on = lim > 0 && G.mode === 'challenge';
   chip.hidden = !on; if (!on) return;
   const left = lim - (G.elapsed - G.clockBase);
@@ -1117,7 +1196,7 @@ function updateClock() {
 let lastT = performance.now();
 setInterval(() => {
   const now = performance.now(), dt = (now - lastT) / 1000; lastT = now;
-  if (!G || screen !== 'game' || G.done || G.mode !== 'challenge' || !$('modal').hidden || !$('sheet').hidden || document.hidden) return;
+  if (!G || screen !== 'game' || G.done || G.mode === 'practice' || !$('modal').hidden || !$('sheet').hidden || (document.hidden && G.mode !== 'race')) return;
   G.elapsed += dt; updateClock();
 }, 200);
 function timeUp() {
@@ -1164,6 +1243,7 @@ function commitMove(i, x, y) {
   $('hMoves').textContent = G.history.length;
   viewPlace(i, x, y, false);
   if (ex) pieceOut(i, x, y); else sfx.move();
+  NET.sendBoard();
   if (allOut(G.P, G.pos)) { G.done = true; setTimeout(win, 750); }
 }
 function pieceOut(i, x, y) {
@@ -1189,12 +1269,13 @@ function undo() {
   if (ex) { if (use3D()) V3.restore(i, from[0], from[1]); else { BOARD._blks[i].hidden = false; placeIn(BOARD, i, from[0], from[1]); } }
   else viewPlace(i, from[0], from[1], false);
   $('hMoves').textContent = G.history.length;
+  NET.sendBoard();
 }
 function restart() {
   if (!G || busy) return;
   G.pos = G.init.map(q => q.slice()); G.history = []; G.done = false;
   if (G.mode === 'challenge') { G.elapsed = 0; G.clockBase = 0; G.timedOut = false; }
-  layoutGame(); updateHud();
+  layoutGame(); updateHud(); NET.sendBoard();
 }
 let ghostEl = null, hintTimer = 0;
 function clearHint() {
@@ -1239,7 +1320,7 @@ function backToChallenge() {
   layoutGame(); updateHud(); setNote(G.hintUsed ? 'Hint used: this level can give up to 2 stars.' : 'Welcome back. The clock is running again.');
 }
 function starsFor(m, par, h) { const s = m <= par + Math.floor(par / 10) ? 3 : m <= Math.round(par * 1.6) ? 2 : 1; return h ? Math.min(s, 2) : s; }
-function win() { sfx.win(); if (G.mode === 'practice') practiceWin(); else challengeWin(); }
+function win() { sfx.win(); if (G.mode === 'practice') practiceWin(); else if (G.mode === 'race') NET.finished(); else if (G.mode === 'duel') duelWin(); else challengeWin(); }
 function practiceWin() {
   modal('<h2>Practice solved</h2><p>' + G.history.length + ' moves, par ' + G.par + '. Ready to do it for real?</p>', [
     { label: 'Back to challenge', primary: true, fn: backToChallenge },
@@ -1266,9 +1347,160 @@ function challengeWin() {
   const btns = [];
   if (next && levelOpen(next[0], next[1])) btns.push({ label: 'Next level', primary: true, fn: () => startLevel(next[0], next[1]) });
   btns.push({ label: 'Play again', primary: !btns.length, fn: () => startLevel(G.g, G.i) });
+  btns.push({ label: 'Challenge someone', fn: () => shareChallenge(G.g, G.i, m, G.elapsed) });
   btns.push({ label: 'All levels', fn: () => show('levels') });
   modal('<h2>' + sk.win + '</h2><div class="stars"><span class="star">' + '★'.repeat(stars) + '</span><span class="off">' + '★'.repeat(3 - stars) + '</span></div><p>' + line + '</p>' + extra, btns);
 }
+
+/* ---------- challenge links (no connection needed) ---------- */
+function challengeUrl(g, i, m, t) { return location.href.split('#')[0] + '#ch-' + g + '-' + i + '-' + m + '-' + Math.round(t); }
+function shareChallenge(g, i, m, t) {
+  const url = challengeUrl(g, i, m, t), text = 'Slide Out challenge: ' + LEVELS[g].name + ' ' + (i + 1) + '. Can you beat ' + m + ' moves in ' + fmt(t) + '?';
+  if (navigator.share) { navigator.share({ title: 'Slide Out challenge', text, url }).catch(() => showLink(url)); return; }
+  showLink(url);
+}
+function showLink(url) {
+  const copy = () => { try { navigator.clipboard.writeText(url).then(() => toast('🔗', 'Link copied', 'Paste it in a message.'), () => {}); } catch (e) {} };
+  modal('<h2>Challenge link</h2><p>Send this link. Whoever opens it plays the same puzzle.</p><div class="linkbox">' + url + '</div>', [
+    { label: 'Copy link', primary: true, fn: copy }, { label: 'Close' }]);
+}
+function duelWin() {
+  const m = G.history.length, t = G.elapsed, T = G.target;
+  const beat = m < T.m || (m === T.m && (!T.t || t < T.t));
+  S().duels = (S().duels || 0) + 1; persist(); checkMissions();
+  modal('<h2>' + (beat ? 'Challenge beaten' : 'Not this time') + '</h2><div class="res"><span>You</span><b>' + m + ' moves</b><b>' + fmt(t) + '</b><span>Challenger</span><b>' + T.m + ' moves</b><b>' + (T.t ? fmt(T.t) : '-') + '</b><span class="muted">Par</span><span class="muted">' + G.par + ' moves</span><span></span></div>', [
+    { label: 'Challenge back', primary: true, fn: () => shareChallenge(G.g, G.i, m, t) },
+    { label: 'Try again', fn: () => startLevel(G.g, G.i, { mode: 'duel', target: T }) },
+    { label: 'Home', fn: () => show('home') }]);
+}
+function readChallenge() {
+  const m = /^#ch-(\d+)-(\d+)-(\d+)-(\d+)$/.exec(location.hash);
+  if (!m) return;
+  try { history.replaceState(null, '', location.href.split('#')[0]); } catch (e) {}
+  const g = +m[1], i = +m[2], target = { m: +m[3], t: +m[4] };
+  if (!LEVELS[g] || !LEVELS[g].levels[i]) return;
+  modal('<h2>A challenge for you</h2><p>' + LEVELS[g].name + ' · ' + (i + 1) + ' (' + (LEVELS[g].levels[i].n || 6) + '×' + (LEVELS[g].levels[i].n || 6) + ', par ' + LEVELS[g].levels[i].m + ')</p><p>Your challenger got out in <b>' + target.m + ' moves</b> and <b>' + fmt(target.t) + '</b>. Can you beat that?</p>', [
+    { label: 'Accept', primary: true, fn: () => startLevel(g, i, { mode: 'duel', target }) }, { label: 'Not now' }]);
+}
+
+/* ---------- live race between two phones ----------
+   WebRTC through PeerJS: the free PeerJS broker only introduces the phones by room code; moves then go phone to phone.
+   Messages: hello {name} · start {g,i} · board {pos,n} · done {moves,time} · quit · bye */
+const NET = (() => {
+  let peer = null, conn = null, code = '', oppName = 'Friend', me = null, tabG = 0, timer = 0;
+  const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const myName = () => (save.nick || '').trim() || 'Player';
+  const status = t => { $('tgStatus').textContent = t; };
+  const connected = () => !!(conn && conn.open);
+  function render() {
+    $('nick').value = save.nick || '';
+    $('tgStart').hidden = !!peer; $('tgRoom').hidden = !peer;
+    if (peer) { $('tgRoomCode').textContent = code; $('tgPick').hidden = !connected(); if (connected()) drawPick(); }
+  }
+  function errText(e) {
+    const t = e && e.type;
+    if (t === 'browser-incompatible') return 'This browser cannot do live races. Use a challenge link.';
+    if (t === 'peer-unavailable') return 'No room with code ' + code + '. Check the code on the other phone.';
+    if (t === 'network' || t === 'server-error' || t === 'socket-error') return 'Could not reach the connection service. Check the internet, or use a challenge link.';
+    return 'Connection problem (' + (t || 'unknown') + '). Try again, or use a challenge link.';
+  }
+  function make(id) {
+    if (typeof Peer === 'undefined') { toast('⚠️', 'Live race unavailable', 'Open the game link (github.io) to race.'); return null; }
+    try { return id ? new Peer(id, { debug: 0 }) : new Peer({ debug: 0 }); } catch (e) { toast('⚠️', 'Live race unavailable', 'Use a challenge link instead.'); return null; }
+  }
+  function create() {
+    leave(true);
+    code = Array.from({ length: 4 }, () => ALPHA[(Math.random() * ALPHA.length) | 0]).join('');
+    peer = make('slideout-' + code); if (!peer) return;
+    render(); status('Opening the room…');
+    peer.on('open', () => status('Room ready. On the other phone: Play together, type ' + code + ', tap Join.'));
+    peer.on('connection', c => { if (connected()) { c.close(); return; } setup(c); });
+    peer.on('error', e => { if (e.type === 'unavailable-id') { create(); return; } status(errText(e)); });
+  }
+  function join() {
+    const c = $('tgCode').value.trim().toUpperCase();
+    if (!/^[A-Z0-9]{4}$/.test(c)) { toast('⌨️', 'Room code', 'Type the 4 letters shown on the other phone.'); return; }
+    leave(true); code = c;
+    peer = make(); if (!peer) return;
+    render(); status('Connecting to room ' + code + '…');
+    peer.on('open', () => setup(peer.connect('slideout-' + code, { reliable: true })));
+    peer.on('error', e => status(errText(e)));
+    clearTimeout(timer); timer = setTimeout(() => { if (peer && !connected()) status('Still connecting… If nothing happens, both phones on the same Wi-Fi usually helps, or use a challenge link.'); }, 12000);
+  }
+  function setup(c) {
+    conn = c;
+    c.on('open', () => { clearTimeout(timer); send({ t: 'hello', name: myName() }); status('Connected. Waiting for the other phone…'); render(); });
+    c.on('data', onData);
+    c.on('close', () => { const was = conn === c; conn = null; if (was) lost(); });
+    c.on('error', () => {});
+  }
+  function lost() {
+    if (G && G.mode === 'race' && G.opp && !G.done) { G.opp.left = true; renderOpp(); toast('👋', oppName + ' disconnected', 'Finish the puzzle on your own.'); }
+    else if (peer) { status('The other phone left the room.'); }
+    render();
+  }
+  function send(m) { if (connected()) try { conn.send(m); } catch (e) {} }
+  function onData(m) {
+    if (!m || typeof m !== 'object') return;
+    switch (m.t) {
+      case 'hello': oppName = String(m.name || 'Friend').slice(0, 12); status('Connected with ' + oppName + '. Choose a puzzle.'); render(); break;
+      case 'start': if (LEVELS[m.g] && LEVELS[m.g].levels[m.i]) countdown(m.g, m.i); break;
+      case 'board': if (G && G.mode === 'race' && Array.isArray(m.pos) && m.pos.length === G.P.length) { G.opp.pos = m.pos; G.opp.moves = m.n | 0; renderOpp(); } break;
+      case 'done': if (G && G.mode === 'race') { G.opp.done = { moves: m.moves | 0, time: +m.time || 0 }; renderOpp(); if (me) result(); else toast('🏁', oppName + ' is out', m.moves + ' moves, ' + fmt(m.time) + '. Keep going!'); } break;
+      case 'quit': if (G && G.mode === 'race') { G.opp.left = true; renderOpp(); toast('👋', oppName + ' left the race', ''); } break;
+      case 'bye': conn && conn.close(); break;
+    }
+  }
+  function drawPick() {
+    $('tgTabs').innerHTML = GROUP_ORDER.map(g => '<button class="tab" aria-selected="' + (g === tabG) + '" data-g="' + g + '">' + LEVELS[g].name + '</button>').join('');
+    $('tgGrid').innerHTML = LEVELS[tabG].levels.map((l, i) => '<button class="lv" data-i="' + i + '"><b>' + (i + 1) + '</b><span class="ls"><span class="muted">par ' + l.m + '</span></span></button>').join('');
+  }
+  function choose(g, i) { if (!connected()) return; send({ t: 'start', g, i }); countdown(g, i); }
+  function countdown(g, i) {
+    me = null; let n = 3;
+    const L = LEVELS[g].levels[i];
+    modal('<div class="cd" id="cdN">3</div><p>Race against ' + oppName + '</p><p>' + LEVELS[g].name + ' · ' + (i + 1) + ' · ' + (L.n || 6) + '×' + (L.n || 6) + ' · par ' + L.m + '</p>', []);
+    const tick = () => { n--; if (n > 0) { const el = $('cdN'); if (el) el.textContent = n; sfx.move(); setTimeout(tick, 800); } else { $('modal').hidden = true; startLevel(g, i, { mode: 'race', name: oppName }); sfx.out(); } };
+    sfx.move(); setTimeout(tick, 800);
+  }
+  function sendBoard() { if (G && G.mode === 'race') send({ t: 'board', pos: G.pos, n: G.history.length }); }
+  function finished() {
+    me = { moves: G.history.length, time: G.elapsed };
+    send({ t: 'done', moves: me.moves, time: me.time });
+    if (G.opp.done || G.opp.left) result();
+    else modal('<h2>You are out</h2><p>' + me.moves + ' moves · ' + fmt(me.time) + '</p><p>Waiting for ' + oppName + '…</p>', [{ label: 'Stop waiting', fn: () => result() }]);
+  }
+  function result() {
+    if (!me) return;
+    const o = G.opp.done, iWin = !o || me.time < o.time || (me.time === o.time && me.moves <= o.moves);
+    S().races = (S().races || 0) + 1; if (iWin && o) S().raceWins = (S().raceWins || 0) + 1; persist(); checkMissions();
+    const row = (who, r, w) => '<span class="' + (w ? 'win' : '') + '">' + who + (w ? ' 🏆' : '') + '</span><b>' + (r ? r.moves + ' moves' : '-') + '</b><b>' + (r ? fmt(r.time) : (G.opp.left ? 'left' : 'playing')) + '</b>';
+    const g = G.g, i = G.i;
+    modal('<h2>' + (!o ? 'You finished' : iWin ? 'You win' : oppName + ' wins') + '</h2><div class="res">' + row('You', me, iWin && !!o) + row(oppName, o, !iWin) +
+      '<span class="muted">Par</span><span class="muted">' + G.par + ' moves</span><span></span></div>', [
+      { label: 'Rematch', primary: true, fn: () => connected() ? choose(g, i) : toast('👋', 'Not connected', 'The other phone left the room.') },
+      { label: 'New puzzle', fn: () => show('together') },
+      { label: 'Leave', fn: () => { leave(); show('home'); } }]);
+    me = null;
+  }
+  function quitRace() { send({ t: 'quit' }); }
+  function leave(quiet) {
+    send({ t: 'bye' });
+    try { conn && conn.close(); } catch (e) {} try { peer && peer.destroy(); } catch (e) {}
+    conn = null; peer = null; code = ''; clearTimeout(timer);
+    if (!quiet && screen === 'together') render();
+  }
+  $('tgCreate').onclick = create;
+  $('tgJoin').onclick = join;
+  $('tgCode').addEventListener('keydown', e => { if (e.key === 'Enter') join(); });
+  $('tgLeave').onclick = () => { leave(); render(); };
+  $('nick').addEventListener('input', () => { save.nick = $('nick').value.slice(0, 12); persist(); });
+  $('tgTabs').addEventListener('click', e => { const b = e.target.closest('.tab'); if (!b) return; tabG = +b.dataset.g; drawPick(); });
+  $('tgGrid').addEventListener('click', e => { const b = e.target.closest('.lv'); if (!b) return; choose(tabG, +b.dataset.i); });
+  $('tgRandom').onclick = () => { const g = GROUP_ORDER[(Math.random() * 4) | 0]; choose(g, (Math.random() * LEVELS[g].levels.length) | 0); };
+  window.addEventListener('pagehide', () => send({ t: 'bye' }));
+  return { render, sendBoard, finished, quitRace, leave, _state: () => ({ peer: !!peer, connected: connected(), code, oppName }) };
+})();
 
 /* ---------- settings ---------- */
 function setSeg(id, val) { for (const b of $(id).children) b.setAttribute('aria-pressed', b.dataset.v === val); }
@@ -1303,9 +1535,10 @@ $('goLevels').onclick = () => show('levels');
 $('goMissions').onclick = () => show('missions');
 $('goThemes').onclick = () => show('themes');
 $('goSettings').onclick = openSheet;
+$('goTogether').onclick = () => show('together');
 $('gGear').onclick = openSheet;
 $('gView').onclick = () => { save.view = use3D() ? 'flat' : '3d'; persist(); layoutGame(); };
-$('gBack').onclick = () => { busy = false; show('levels'); };
+$('gBack').onclick = () => { busy = false; if (G && G.mode === 'race') { NET.quitRace(); show('together'); } else show(G && G.mode === 'duel' ? 'home' : 'levels'); };
 $('cUndo').onclick = undo; $('pUndo').onclick = undo;
 $('cRestart').onclick = restart; $('pRestart').onclick = restart;
 $('cHint').onclick = hint; $('pHint').onclick = hint;
@@ -1314,5 +1547,6 @@ $('pShow').onclick = showMe;
 
 applySkin();
 show('home');
+readChallenge();
 </script>
 </body></html>
